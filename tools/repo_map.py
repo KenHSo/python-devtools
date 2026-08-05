@@ -1,14 +1,28 @@
+from fnmatch import fnmatch
 from pathlib import Path
 
 
 # False sorts before True, so directories appear before files.
-def sort_key(item: Path) -> tuple[bool, str]:
-    return not item.is_dir(), item.name.casefold()
+def sort_key(entry: Path) -> tuple[bool, str]:
+    return not entry.is_dir(), entry.name.casefold()
+
+def is_ignored(entry: Path, patterns: list[str]) -> bool:
+    for pattern in patterns:
+        directory_only = pattern.endswith("/")
+        normalized_pattern = pattern.rstrip("/")
+
+        if directory_only and not entry.is_dir():
+            continue
+
+        if fnmatch(entry.name, normalized_pattern):
+            return True
+
+    return False
 
 
-directory = Path(".").resolve()
+root_directory = Path(".").resolve()
 
-gitignore_path = directory / ".gitignore"
+gitignore_path = root_directory / ".gitignore"
 
 gitignore_lines = gitignore_path.read_text(encoding="utf-8").splitlines()
 
@@ -26,14 +40,19 @@ for line in gitignore_lines:
     ignore_patterns.append(stripped_line)
 
 entries = []
-for entry in directory.iterdir():
-    if entry.name != ".git":
-        entries.append(entry)
+for entry in root_directory.iterdir():
+    if entry.name == ".git":
+        continue
+
+    if is_ignored(entry, ignore_patterns):
+        continue
+
+    entries.append(entry)
 
 entries = sorted(entries, key=sort_key)
 last_index = len(entries) - 1
 
-print(directory.name + "/")
+print(root_directory.name + "/")
 
 for index, entry in enumerate(entries):
     if index == last_index:
