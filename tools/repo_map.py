@@ -36,6 +36,25 @@ def collect_entries(directory: Path, patterns: list[str]) -> list[Path]:
     return sorted(entries, key=sort_key)
 
 
+def print_entries(directory: Path, patterns: list[str], prefix: str) -> None:
+    entries = collect_entries(directory, patterns)
+    last_index = len(entries) - 1
+
+    for index, entry in enumerate(entries):
+        if index == last_index:
+            connector = "└──"
+            next_level_prefix = prefix + "    "
+        else:
+            connector = "├──"
+            next_level_prefix = prefix + "│   "
+
+        if entry.is_dir():
+            print(f"{prefix}{connector} {entry.name}/")
+            print_entries(entry, patterns, next_level_prefix)
+        else:
+            print(f"{prefix}{connector} {entry.name}")
+
+
 root_directory = Path(".").resolve()
 gitignore_path = root_directory / ".gitignore"
 gitignore_lines = gitignore_path.read_text(encoding="utf-8").splitlines()
@@ -53,18 +72,5 @@ for line in gitignore_lines:
 
     ignore_patterns.append(stripped_line)
 
-entries = collect_entries(root_directory, ignore_patterns)
-last_index = len(entries) - 1
-
 print(f"{root_directory.name}/")
-
-for index, entry in enumerate(entries):
-    if index == last_index:
-        connector = "└──"
-    else:
-        connector = "├──"
-
-    if entry.is_dir():
-        print(f"{connector} {entry.name}/")
-    else:
-        print(f"{connector} {entry.name}")
+print_entries(root_directory, ignore_patterns, "")
