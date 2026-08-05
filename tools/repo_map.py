@@ -36,20 +36,23 @@ def collect_entries(directory: Path, patterns: list[str]) -> list[Path]:
     return sorted(entries, key=sort_key)
 
 
-def print_entries(directory: Path, patterns: list[str]) -> None:
+def print_entries(directory: Path, patterns: list[str], prefix: str) -> None:
     entries = collect_entries(directory, patterns)
     last_index = len(entries) - 1
 
     for index, entry in enumerate(entries):
         if index == last_index:
             connector = "└──"
+            next_level_prefix = prefix + "    "
         else:
             connector = "├──"
+            next_level_prefix = prefix + "│   "
 
         if entry.is_dir():
-            print(f"{connector} {entry.name}/")
+            print(f"{prefix}{connector} {entry.name}/")
+            print_entries(entry, patterns, next_level_prefix)
         else:
-            print(f"{connector} {entry.name}")
+            print(f"{prefix}{connector} {entry.name}")
 
 
 root_directory = Path(".").resolve()
@@ -70,4 +73,4 @@ for line in gitignore_lines:
     ignore_patterns.append(stripped_line)
 
 print(f"{root_directory.name}/")
-print_entries(root_directory, ignore_patterns)
+print_entries(root_directory, ignore_patterns, "")
