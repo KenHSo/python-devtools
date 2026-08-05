@@ -36,6 +36,24 @@ def collect_entries(directory: Path, patterns: list[str]) -> list[Path]:
     return sorted(entries, key=sort_key)
 
 
+def load_ignore_patterns(gitignore_path: Path) -> list[str]:
+    lines = gitignore_path.read_text(encoding="utf-8").splitlines()
+    patterns = []
+
+    for line in lines:
+        stripped_line = line.strip()
+
+        if stripped_line == "":
+            continue
+
+        if stripped_line.startswith("#"):
+            continue
+
+        patterns.append(stripped_line)
+
+    return patterns
+
+
 def print_entries(directory: Path, patterns: list[str], prefix: str) -> None:
     entries = collect_entries(directory, patterns)
     last_index = len(entries) - 1
@@ -57,20 +75,7 @@ def print_entries(directory: Path, patterns: list[str], prefix: str) -> None:
 
 root_directory = Path(".").resolve()
 gitignore_path = root_directory / ".gitignore"
-gitignore_lines = gitignore_path.read_text(encoding="utf-8").splitlines()
-
-ignore_patterns = []
-
-for line in gitignore_lines:
-    stripped_line = line.strip()
-
-    if stripped_line == "":
-        continue
-
-    if stripped_line.startswith("#"):
-        continue
-
-    ignore_patterns.append(stripped_line)
+ignore_patterns = load_ignore_patterns(gitignore_path)
 
 print(f"{root_directory.name}/")
 print_entries(root_directory, ignore_patterns, "")
