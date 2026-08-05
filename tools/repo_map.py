@@ -8,6 +8,23 @@ def sort_key(item: Path) -> tuple[bool, str]:
 
 directory = Path(".").resolve()
 
+gitignore_path = directory / ".gitignore"
+
+gitignore_lines = gitignore_path.read_text(encoding="utf-8").splitlines()
+
+ignore_patterns = []
+
+for line in gitignore_lines:
+    stripped_line = line.strip()
+
+    if stripped_line == "":
+        continue
+
+    if stripped_line.startswith("#"):
+        continue
+
+    ignore_patterns.append(stripped_line)
+
 entries = []
 for entry in directory.iterdir():
     if entry.name != ".git":
